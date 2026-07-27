@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Chatbot</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="header">
+        <div class="avatar">M</div>
+
+        <div class="header-info">
+            <div class="header-name">Medical Chatbot</div>
+            <div class="header-status">
+                <span class="status-dot"></span>
+                Online
+            </div>
+        </div>
+    </div>
+
+    <div class="messages" id="messages">
+
+        <div class="day-divider">Today</div>
+
+        <div class="row bot">
+            <div class="row-avatar">M</div>
+
+            <div class="bubble-wrap">
+                <div class="bubble">
+                    Hello! 👋 Ask me any medical question.
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="input-bar">
+
+        <div class="input-shell">
+            <input
+                type="text"
+                id="message"
+                placeholder="Type your question..."
+            >
+        </div>
+
+        <button class="send-btn" id="send">
+            Send
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const input=document.getElementById("message");
+const send=document.getElementById("send");
+const messages=document.getElementById("messages");
+
+
+function appendUserMessage(text){
+
+messages.innerHTML+=`
+
+<div class="row user">
+<div class="bubble-wrap">
+<div class="bubble">${text}</div>
+</div>
+</div>
+
+`;
+
+messages.scrollTop=messages.scrollHeight;
+
+}
+
+
+function appendBotMessage(text){
+
+messages.innerHTML+=`
+
+<div class="row bot">
+
+<div class="row-avatar">M</div>
+
+<div class="bubble-wrap">
+<div class="bubble">${text}</div>
+</div>
+
+</div>
+
+`;
+
+messages.scrollTop=messages.scrollHeight;
+
+}
+
+
+
+function sendMessage(){
+
+let msg=input.value.trim();
+
+if(msg=="") return;
+
+appendUserMessage(msg);
+
+input.value="";
+
+fetch("/get",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/x-www-form-urlencoded"
+},
+
+body:"msg="+encodeURIComponent(msg)
+
+})
+
+.then(response=>response.text())
+
+.then(data=>{
+
+appendBotMessage(data);
+
+})
+
+.catch(error=>{
+
+appendBotMessage("Something went wrong.");
+
+console.log(error);
+
+});
+
+}
+
+
+send.addEventListener("click",sendMessage);
+
+input.addEventListener("keypress",function(e){
+
+if(e.key==="Enter"){
+
+sendMessage();
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
